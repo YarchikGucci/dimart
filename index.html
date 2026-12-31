@@ -4,7 +4,1314 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dimart — Учет товаров и продаж</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+/* ===== css/layout.css ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg-page: #f3f5f8;
+  --bg-card: #ffffff;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --text-main: #111827;
+  --text-muted: #6b7280;
+  --border-color: #e5e7eb;
+  --danger: #dc2626;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-fab: 0 6px 16px rgba(37, 99, 235, 0.35);
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background-color: #e5e9f0;
+  color: var(--text-main);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 540px;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+}
+
+.tab-section {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  padding-bottom: 84px;
+}
+
+.tab-section.active {
+  display: flex;
+}
+
+/* Шапка раздела */
+.top-header {
+  background-color: var(--bg-card);
+  padding: 16px 16px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.period-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-outline:hover {
+  background-color: #f9fafb;
+  border-color: #d1d5db;
+}
+
+/* Панель фильтров и сводки */
+.controls-bar {
+  padding: 12px 16px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--text-main);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  width: 100%;
+}
+
+.btn-control strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.summary-pill {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summary-pill strong {
+  color: var(--text-main);
+  font-size: 15px;
+}
+
+/* Статистика в разделе Товары */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px 16px 0;
+}
+
+.stat-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Основная область списка */
+.main-content-area {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+  opacity: 0.85;
+}
+
+.empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.empty-subtitle {
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 280px;
+}
+
+
+/* ===== css/products.css ===== */
+/* Карточка товара */
+.product-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.product-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  word-break: break-word;
+}
+
+.product-card-stock {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.product-card-stock.out-of-stock {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.product-card-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: 2px;
+}
+
+.btn-edit-product {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  transition: background-color 0.15s;
+}
+
+.btn-edit-product:hover {
+  background-color: #dbeafe;
+}
+
+/* Полноэкранный раздел создания / редактирования товара */
+.full-screen-page {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 540px;
+  height: 100vh;
+  background-color: var(--bg-page);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-top-header {
+  background-color: var(--bg-card);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.form-page-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+  flex: 1;
+}
+
+.icon-header-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.icon-header-btn:hover {
+  background-color: #f3f4f6;
+}
+
+.icon-header-btn.check-btn {
+  background-color: var(--primary-soft);
+  border-color: #bfdbfe;
+  color: var(--primary);
+}
+
+.icon-header-btn.check-btn:hover {
+  background-color: #dbeafe;
+}
+
+.form-body {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-input {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  color: var(--text-main);
+  background-color: #f9fafb;
+  outline: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.form-input:focus {
+  border-color: var(--primary);
+  background-color: #ffffff;
+}
+
+.form-bottom-actions {
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+  padding: 12px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.full-btn {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+
+/* Плавающая круглая кнопка "+" */
+.fab-btn {
+  position: fixed;
+  bottom: 82px;
+  right: max(18px, calc(50vw - 252px));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-fab);
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.fab-btn:hover {
+  background-color: var(--primary-hover);
+  transform: scale(1.04);
+}
+
+.fab-btn:active {
+  transform: scale(0.96);
+}
+
+/* Нижняя панель навигации */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  max-width: 540px;
+  height: 66px;
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 25;
+}
+
+.nav-item {
+  flex: 1;
+  height: 100%;
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.nav-item.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+
+/* ===== css/modals.css ===== */
+/* Модальные окна */
+.hidden {
+  display: none !important;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(17, 24, 39, 0.45);
+  z-index: 40;
+}
+
+.modal-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 540px;
+  background-color: var(--bg-card);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 18px 16px 24px;
+  z-index: 50;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.15);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.modal-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.modal-close {
+  background: #f3f4f6;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: #ffffff;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.option-btn:hover {
+  background-color: #f9fafb;
+}
+
+.option-btn.active {
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.option-btn.accent {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.option-btn-danger {
+  color: var(--danger);
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  font-weight: 600;
+}
+
+.option-btn-danger:hover {
+  background-color: #fee2e2;
+}
+
+.confirm-text {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  margin: 4px 0 18px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-confirm-danger {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+/* Календарь выбора периода */
+.calendar-box {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+  background-color: #fafafa;
+}
+
+.calendar-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.calendar-nav button {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calendar-hint {
+  font-size: 12px;
+  color: var(--primary);
+  text-align: center;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 8px;
+  background-color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.cal-day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.cal-day.selected-start,
+.cal-day.selected-end {
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.cal-day.in-range {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+}
+
+.calendar-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-secondary,
+.btn-primary {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-secondary {
+  background-color: #e5e7eb;
+  color: var(--text-main);
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Карточки выбора отчета */
+.reports-cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.report-choice-card {
+  background-color: #f9fafb;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.report-choice-card:hover,
+.report-choice-card.active {
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+}
+
+.report-choice-icon {
+  font-size: 28px;
+}
+
+
+/* ===== css/orders.css ===== */
+/* Создание заказа */
+.form-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.order-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.order-line-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.order-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.line-trash {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: var(--danger);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.line-trash:hover {
+  background: #fee2e2;
+}
+
+.line-model {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid var(--border-color);
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 0 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.line-model.is-placeholder {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.line-qty {
+  width: 68px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #f9fafb;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  outline: none;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.line-qty::-webkit-outer-spin-button,
+.line-qty::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.line-qty:focus,
+.line-model:focus {
+  border-color: var(--primary);
+  background: #fff;
+}
+
+.line-stock {
+  margin-top: 8px;
+  padding-left: 48px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.line-stock.is-empty {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.order-mini-summary,
+.order-total-row {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.order-mini-summary {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.order-mini-summary strong {
+  color: var(--text-main);
+}
+
+.order-total-row {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.order-total-row strong {
+  font-size: 20px;
+  color: var(--primary);
+}
+
+.order-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.order-num {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.order-date {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+}
+
+.order-sum {
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+#pick-product-options .option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.pick-name {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.pick-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.option-btn.active .pick-meta {
+  color: var(--primary);
+}
+
+.picker-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  padding: 8px 4px;
+}
+
+/* Уведомление Toast */
+.toast {
+  position: fixed;
+  bottom: 148px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1f2937;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  z-index: 60;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 90%;
+}
+
+/* ===== css/reports.css ===== */
+/* Отчет «Товары» */
+.header-spacer {
+  width: 38px;
+  flex-shrink: 0;
+}
+
+.report-period-row {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+}
+
+.report-period-row strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.report-stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.report-toggle-row {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background-color: #d1d5db;
+  border-radius: 26px;
+  transition: background-color 0.2s;
+}
+
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 3px;
+  top: 3px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.switch input:checked + .switch-slider {
+  background-color: var(--primary);
+}
+
+.switch input:checked + .switch-slider::before {
+  transform: translateX(20px);
+}
+
+.report-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-product-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.report-product-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.report-product-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.report-product-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.report-product-meta .out-of-stock {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.report-sold {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+/* Отчет «Прибыль» */
+.report-expense-btn {
+  width: 100%;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s;
+}
+
+.report-expense-btn:hover {
+  background-color: #f9fafb;
+}
+
+.report-expense-sum {
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.profit-summary {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.profit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.profit-row + .profit-row {
+  border-top: 1px solid var(--border-color);
+}
+
+.profit-row strong {
+  color: var(--text-main);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.profit-net-row {
+  background-color: var(--primary-soft);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  font-weight: 700;
+  color: var(--text-main);
+  font-size: 15px;
+}
+
+.profit-net-row strong {
+  color: var(--primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profit-net-row strong.is-negative {
+  color: var(--danger);
+}
+
+/* Форма и список доп расходов */
+.expense-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.expense-date-btn {
+  text-align: left;
+  cursor: pointer;
+}
+
+.expense-date-btn.is-placeholder {
+  color: var(--text-muted);
+}
+
+.modal-x-btn {
+  background: #f3f4f6;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.expense-list-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.expense-list-btn strong {
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.expense-actions-info {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.expense-back-btn {
+  margin-top: 10px;
+}
+
+/* ===== css/settings.css ===== */
+/* Раздел «Настройки» */
+.settings-content {
+  gap: 12px;
+}
+
+.settings-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.settings-card-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.settings-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.settings-btn-danger {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: var(--danger);
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.settings-btn-danger:hover {
+  background-color: #fee2e2;
+  border-color: #fecaca;
+}
+
+.confirm-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-align: center;
+  margin: 0 0 14px;
+}
+
+.confirm-backup-btn {
+  margin-bottom: 10px;
+}
+
+</style>
 </head>
 <body>
   <div class="app-container">
@@ -664,19 +1971,1760 @@
   <!-- Всплывающее уведомление -->
   <div id="toast-notification" class="toast hidden"></div>
 
-  <script src="js/state.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/format.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/products-form.js"></script>
-  <script src="js/products-list.js"></script>
-  <script src="js/orders-form.js"></script>
-  <script src="js/orders-list.js"></script>
-  <script src="js/period.js"></script>
-  <script src="js/reports.js"></script>
-  <script src="js/report-products.js"></script>
-  <script src="js/extra-expenses.js"></script>
-  <script src="js/report-profit.js"></script>
-  <script src="js/settings.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+/* ===== js/state.js ===== */
+/* Общее состояние приложения: данные и текущие фильтры экранов. */
+const App = {
+  // Данные (загружаются из localStorage в app.js)
+  products: [],
+  orders: [],
+  extraExpenses: [],
+
+  // Раздел «Заказы» и «Товары»
+  periodKey: "all",
+  startDate: null,
+  endDate: null,
+  currentOrderProductFilter: "all",
+  currentSort: "По дате добавления",
+
+  // Формы
+  editingProductId: null,
+  editingOrderId: null,
+  orderLines: [],
+  lineSeq: 0,
+
+  // Календарь периода (общий для модалки периода)
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+
+  // Отчет «Товары»
+  reportPeriodKey: "all",
+  reportStartDate: null,
+  reportEndDate: null,
+  reportProductFilter: "all",
+  reportHideOutOfStock: false,
+
+  // Отчет «Прибыль»
+  profitPeriodKey: "all",
+  profitStartDate: null,
+  profitEndDate: null,
+  profitProductFilter: "all",
+  profitIgnoreExpenses: false
+};
+
+</script>
+  <script>
+/* ===== js/storage.js ===== */
+/* Работа с localStorage: загрузка и сохранение товаров, заказов и доп расходов. */
+const STORAGE_KEYS = {
+  products: "dimart_products_v1",
+  orders: "dimart_orders_v1",
+  expenses: "dimart_expenses_v1"
+};
+
+const Storage = {
+  // Читает массив из localStorage; при ошибке возвращает пустой список
+  readList(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  },
+
+  writeList(key, list) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch (e) {
+      console.error("Ошибка сохранения в localStorage", e);
+    }
+  },
+
+  loadProducts() {
+    return this.readList(STORAGE_KEYS.products);
+  },
+
+  loadOrders() {
+    return this.readList(STORAGE_KEYS.orders);
+  },
+
+  // Старые расходы без productId считаются общими (productId = null)
+  loadExpenses() {
+    return this.readList(STORAGE_KEYS.expenses).map((item) => ({
+      ...item,
+      productId: item.productId || null
+    }));
+  },
+
+  saveProducts() {
+    this.writeList(STORAGE_KEYS.products, App.products);
+  },
+
+  saveOrders() {
+    this.writeList(STORAGE_KEYS.orders, App.orders);
+  },
+
+  saveExpenses() {
+    this.writeList(STORAGE_KEYS.expenses, App.extraExpenses);
+  }
+};
+
+</script>
+  <script>
+/* ===== js/format.js ===== */
+/* Деньги, количества и даты. */
+const Format = {
+  monthNames: [
+    "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+    "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+  ],
+  monthNamesGenitive: [
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря"
+  ],
+
+  money(num) {
+    const val = Number(num) || 0;
+    return val.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ₽";
+  },
+
+  roundMoney(num) {
+    return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+  },
+
+  parseQty(value) {
+    const n = parseInt(value, 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  },
+
+  parseMoney(value) {
+    const n = parseFloat(String(value).replace(/\s/g, "").replace(",", "."));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  },
+
+  escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  },
+
+  ruDate(dateObj) {
+    const d = dateObj.getDate();
+    const m = this.monthNamesGenitive[dateObj.getMonth()];
+    const y = dateObj.getFullYear();
+    return `${d} ${m} ${y} года`;
+  },
+
+  sameDay(d1, d2) {
+    return (
+      d1 &&
+      d2 &&
+      d1.getFullYear() === d2.getFullYear() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getDate() === d2.getDate()
+    );
+  }
+};
+
+</script>
+  <script>
+/* ===== js/ui.js ===== */
+/* Общий интерфейс: навигация по разделам, модальные окна и всплывающие уведомления. */
+const Ui = {
+  init() {
+    this.backdrop = document.getElementById("modal-backdrop");
+    this.modals = document.querySelectorAll(".modal-sheet");
+    this.toast = document.getElementById("toast-notification");
+    this.toastTimer = null;
+
+    // Нижняя навигация между разделами Заказы / Товары / Отчеты / Настройки
+    const navItems = document.querySelectorAll(".nav-item");
+    const sections = document.querySelectorAll(".tab-section");
+    navItems.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navItems.forEach((item) => item.classList.remove("active"));
+        sections.forEach((sec) => sec.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.getAttribute("data-target")).classList.add("active");
+      });
+    });
+
+    this.backdrop.addEventListener("click", () => this.closeAllModals());
+    document.querySelectorAll(".modal-close").forEach((btn) => {
+      btn.addEventListener("click", () => this.closeAllModals());
+    });
+  },
+
+  openModal(modalId) {
+    this.backdrop.classList.remove("hidden");
+    document.getElementById(modalId).classList.remove("hidden");
+  },
+
+  closeAllModals() {
+    this.backdrop.classList.add("hidden");
+    this.modals.forEach((m) => m.classList.add("hidden"));
+  },
+
+  showToast(message) {
+    this.toast.textContent = message;
+    this.toast.classList.remove("hidden");
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.toast.classList.add("hidden");
+    }, 2600);
+  }
+};
+
+</script>
+  <script>
+/* ===== js/products-form.js ===== */
+/* Экран создания и редактирования товара. */
+const ProductsForm = {
+  init() {
+    this.screen = document.getElementById("screen-product-form");
+    this.title = document.getElementById("product-form-title");
+    this.inputName = document.getElementById("input-product-name");
+    this.inputQty = document.getElementById("input-product-qty");
+    this.inputSalePrice = document.getElementById("input-product-sale-price");
+    this.inputPurchasePrice = document.getElementById("input-product-purchase-price");
+    this.btnSaveMore = document.getElementById("btn-product-save-more");
+
+    document.getElementById("fab-add-product").addEventListener("click", () => this.open(null));
+    document.getElementById("btn-product-form-back").addEventListener("click", () => this.close());
+    document.getElementById("btn-product-form-check").addEventListener("click", () => this.save(true));
+    document.getElementById("btn-product-save-exit").addEventListener("click", () => this.save(true));
+    document.getElementById("btn-product-save-more").addEventListener("click", () => this.save(false));
+  },
+
+  open(productToEdit) {
+    if (productToEdit) {
+      App.editingProductId = productToEdit.id;
+      this.title.textContent = "Редактировать товар";
+      this.inputName.value = productToEdit.name;
+      this.inputQty.value = productToEdit.quantity;
+      this.inputSalePrice.value = productToEdit.salePrice;
+      this.inputPurchasePrice.value = productToEdit.purchasePrice;
+      this.btnSaveMore.classList.add("hidden");
+    } else {
+      App.editingProductId = null;
+      this.title.textContent = "Создать товар";
+      this.clear();
+      this.btnSaveMore.classList.remove("hidden");
+    }
+    this.screen.classList.remove("hidden");
+    setTimeout(() => this.inputName.focus(), 50);
+  },
+
+  close() {
+    this.screen.classList.add("hidden");
+    App.editingProductId = null;
+  },
+
+  clear() {
+    this.inputName.value = "";
+    this.inputQty.value = "";
+    this.inputSalePrice.value = "";
+    this.inputPurchasePrice.value = "";
+  },
+
+  save(exitAfterSave) {
+    const name = this.inputName.value.trim();
+    if (!name) {
+      Ui.showToast("Введите название товара");
+      this.inputName.focus();
+      return;
+    }
+
+    const quantity = Math.max(0, parseInt(this.inputQty.value, 10) || 0);
+    const salePrice = Math.max(0, parseFloat(this.inputSalePrice.value) || 0);
+    const purchasePrice = Math.max(0, parseFloat(this.inputPurchasePrice.value) || 0);
+
+    if (App.editingProductId) {
+      const idx = App.products.findIndex((p) => p.id === App.editingProductId);
+      if (idx !== -1) {
+        App.products[idx] = {
+          ...App.products[idx],
+          name,
+          quantity,
+          salePrice,
+          purchasePrice
+        };
+      }
+      Storage.saveProducts();
+      ProductsList.render();
+      OrderList.renderFilter();
+      Ui.showToast("Товар обновлен");
+      this.close();
+      return;
+    }
+
+    App.products.push({
+      id: "prod_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      name,
+      quantity,
+      salePrice,
+      purchasePrice,
+      createdAt: Date.now()
+    });
+    Storage.saveProducts();
+    ProductsList.render();
+    OrderList.renderFilter();
+
+    if (exitAfterSave) {
+      Ui.showToast("Товар сохранен");
+      this.close();
+    } else {
+      Ui.showToast("Товар добавлен! Можете ввести следующий");
+      this.clear();
+      this.inputName.focus();
+    }
+  }
+};
+
+</script>
+  <script>
+/* ===== js/products-list.js ===== */
+/* Список товаров, сводка сверху и сортировка. */
+const ProductsList = {
+  init() {
+    this.statNames = document.getElementById("stat-names-count");
+    this.statItems = document.getElementById("stat-items-count");
+    this.statSale = document.getElementById("stat-sale-sum");
+    this.statPurchase = document.getElementById("stat-purchase-sum");
+    this.listArea = document.getElementById("products-list-area");
+    this.sortLabel = document.getElementById("selected-sort-label");
+
+    document.getElementById("btn-sort-trigger").addEventListener("click", () => {
+      Ui.openModal("modal-sort");
+    });
+
+    document.querySelectorAll("#sort-options .option-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#sort-options .option-btn").forEach((item) => item.classList.remove("active"));
+        btn.classList.add("active");
+        App.currentSort = btn.getAttribute("data-sort");
+        this.sortLabel.textContent = App.currentSort;
+        this.render();
+        Ui.closeAllModals();
+      });
+    });
+  },
+
+  sorted() {
+    const list = [...App.products];
+    if (App.currentSort === "Закончившиеся товары") {
+      return list.filter((p) => p.quantity === 0);
+    }
+
+    switch (App.currentSort) {
+      case "От А до Я":
+        list.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+        break;
+      case "По увеличению цены":
+        list.sort((a, b) => a.salePrice - b.salePrice);
+        break;
+      case "По уменьшению цены":
+        list.sort((a, b) => b.salePrice - a.salePrice);
+        break;
+      case "По увеличению количества":
+        list.sort((a, b) => a.quantity - b.quantity);
+        break;
+      case "По уменьшению количества":
+        list.sort((a, b) => b.quantity - a.quantity);
+        break;
+      case "По дате добавления":
+      default:
+        list.sort((a, b) => b.createdAt - a.createdAt);
+        break;
+    }
+    return list;
+  },
+
+  render() {
+    let totalItems = 0;
+    let totalSale = 0;
+    let totalPurchase = 0;
+
+    App.products.forEach((p) => {
+      totalItems += p.quantity;
+      totalSale += p.quantity * p.salePrice;
+      totalPurchase += p.quantity * p.purchasePrice;
+    });
+
+    this.statNames.textContent = App.products.length;
+    this.statItems.textContent = totalItems + " шт.";
+    this.statSale.textContent = Format.money(totalSale);
+    this.statPurchase.textContent = Format.money(totalPurchase);
+
+    const displayList = this.sorted();
+    this.listArea.innerHTML = "";
+
+    if (displayList.length === 0) {
+      const isOutFilter = App.currentSort === "Закончившиеся товары" && App.products.length > 0;
+      this.listArea.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🏷️</div>
+          <p class="empty-title">${isOutFilter ? "Закончившихся товаров нет" : "Список товаров пуст"}</p>
+          <p class="empty-subtitle">${
+            isOutFilter
+              ? "Все добавленные товары сейчас есть в наличии на складе"
+              : "Нажмите на кнопку «+» в правом нижнем углу, чтобы добавить товар"
+          }</p>
+        </div>`;
+      return;
+    }
+
+    displayList.forEach((product) => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      const stockClass = product.quantity === 0 ? "product-card-stock out-of-stock" : "product-card-stock";
+      card.innerHTML = `
+        <div class="product-card-info">
+          <div class="product-card-title">${Format.escapeHtml(product.name)}</div>
+          <div class="${stockClass}">На складе: ${product.quantity} шт.</div>
+          <div class="product-card-price">${Format.money(product.salePrice)}</div>
+        </div>
+        <button class="btn-edit-product" type="button" title="Редактировать товар">
+          ✏️ Изменить
+        </button>`;
+      card.querySelector(".btn-edit-product").addEventListener("click", () => {
+        ProductsForm.open(product);
+      });
+      this.listArea.appendChild(card);
+    });
+  }
+};
+
+</script>
+  <script>
+/* ===== js/orders-form.js ===== */
+/* Экран создания заказа: строки, склад и итог. */
+const OrderForm = {
+  trashIcon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+
+  init() {
+    this.screen = document.getElementById("screen-order-form");
+    this.title = document.getElementById("order-form-title");
+    this.submitBtn = document.getElementById("btn-create-order");
+    this.linesBox = document.getElementById("order-lines");
+    this.originalQty = null;
+    this.inputDiscount = document.getElementById("input-order-discount");
+    this.inputDelivery = document.getElementById("input-order-delivery");
+    this.inputCommission = document.getElementById("input-order-commission");
+
+    document.getElementById("fab-add-order").addEventListener("click", () => this.open());
+    document.getElementById("btn-order-form-back").addEventListener("click", () => this.close());
+    document.getElementById("btn-order-form-check").addEventListener("click", () => this.submit());
+    document.getElementById("btn-create-order").addEventListener("click", () => this.submit());
+    [this.inputDiscount, this.inputDelivery, this.inputCommission].forEach((input) => {
+      input.addEventListener("input", () => this.refreshLive());
+    });
+  },
+
+  newLine() {
+    App.lineSeq += 1;
+    return { id: "ln" + App.lineSeq, productId: null, qty: 0 };
+  },
+
+  reservedQty(productId, exceptLineId) {
+    return App.orderLines.reduce((sum, line) => {
+      if (line.id === exceptLineId || line.productId !== productId) return sum;
+      return sum + Format.parseQty(line.qty);
+    }, 0);
+  },
+
+  baseQty(productId) {
+    const product = App.products.find((item) => item.id === productId);
+    if (!product) return 0;
+    const extra = this.originalQty ? this.originalQty.get(productId) || 0 : 0;
+    return product.quantity + extra;
+  },
+
+  availableQty(productId, exceptLineId) {
+    if (!App.products.some((item) => item.id === productId)) return 0;
+    return Math.max(0, this.baseQty(productId) - this.reservedQty(productId, exceptLineId));
+  },
+
+  adjustments() {
+    return {
+      discount: Format.parseMoney(this.inputDiscount.value),
+      delivery: Format.parseMoney(this.inputDelivery.value),
+      commission: Format.parseMoney(this.inputCommission.value)
+    };
+  },
+
+  collectItems() {
+    const grouped = new Map();
+    App.orderLines.forEach((line) => {
+      const qty = Format.parseQty(line.qty);
+      if (!line.productId || !qty) return;
+      const product = App.products.find((item) => item.id === line.productId);
+      if (!product) return;
+      const prev = grouped.get(product.id) || {
+        productId: product.id,
+        name: product.name,
+        quantity: 0,
+        salePrice: product.salePrice,
+        purchasePrice: product.purchasePrice
+      };
+      prev.quantity += qty;
+      grouped.set(product.id, prev);
+    });
+    return [...grouped.values()];
+  },
+
+  totals(items) {
+    const pieces = items.reduce((sum, item) => sum + item.quantity, 0);
+    const sum = items.reduce((total, item) => total + item.quantity * item.salePrice, 0);
+    const extra = this.adjustments();
+    return {
+      pieces,
+      sum,
+      ...extra,
+      total: Format.roundMoney(sum - extra.discount - extra.delivery - extra.commission)
+    };
+  },
+
+  refreshLive() {
+    this.linesBox.querySelectorAll(".line-stock").forEach((el) => {
+      const left = this.availableQty(el.dataset.productId, null);
+      el.textContent = "На складе: " + left + " шт.";
+      el.classList.toggle("is-empty", left === 0);
+    });
+    const totals = this.totals(this.collectItems());
+    document.getElementById("order-pieces-count").textContent = String(totals.pieces);
+    document.getElementById("order-items-sum").textContent = Format.money(totals.sum);
+    document.getElementById("order-total-sum").textContent = Format.money(totals.total);
+  },
+
+  renderLines() {
+    if (!App.orderLines.some((line) => !line.productId)) App.orderLines.push(this.newLine());
+    this.linesBox.innerHTML = App.orderLines.map((line) => {
+      const product = App.products.find((item) => item.id === line.productId);
+      const left = product ? this.availableQty(product.id, null) : 0;
+      const stockClass = product && left === 0 ? " is-empty" : "";
+      const stock = product
+        ? `<div class="line-stock${stockClass}" data-product-id="${product.id}">На складе: ${left} шт.</div>`
+        : "";
+      return `
+        <div class="order-line-block" data-line="${line.id}">
+          <div class="order-line">
+            <button class="line-trash" type="button" data-action="delete" aria-label="Удалить товар">${this.trashIcon}</button>
+            <button class="line-model${product ? "" : " is-placeholder"}" type="button" data-action="pick">${product ? Format.escapeHtml(product.name) : "Модель"}</button>
+            <input class="line-qty" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${line.qty ? line.qty : ""}" aria-label="Количество" />
+          </div>
+          ${stock}
+        </div>`;
+    }).join("");
+
+    this.linesBox.querySelectorAll(".order-line-block").forEach((block) => {
+      const line = App.orderLines.find((item) => item.id === block.dataset.line);
+      block.querySelector("[data-action=delete]").addEventListener("click", () => {
+        App.orderLines = App.orderLines.filter((item) => item.id !== line.id);
+        this.renderLines();
+      });
+      block.querySelector("[data-action=pick]").addEventListener("click", () => this.openPicker(line.id));
+      block.querySelector(".line-qty").addEventListener("input", (event) => this.onQtyInput(line, event.target));
+    });
+    this.refreshLive();
+  },
+
+  onQtyInput(line, input) {
+    const cleaned = input.value.replace(/[^\d]/g, "");
+    if (input.value !== cleaned) input.value = cleaned;
+    let qty = Format.parseQty(cleaned);
+    if (line.productId) {
+      const max = this.availableQty(line.productId, line.id);
+      if (qty > max) {
+        qty = max;
+        input.value = qty ? String(qty) : "";
+        Ui.showToast(max ? "На складе осталось " + max + " шт." : "Этого товара нет на складе");
+      }
+    }
+    line.qty = qty;
+    this.refreshLive();
+  },
+
+  openPicker(lineId) {
+    const box = document.getElementById("pick-product-options");
+    const line = App.orderLines.find((item) => item.id === lineId);
+    box.innerHTML = "";
+
+    if (!App.products.length) {
+      box.innerHTML = '<p class="picker-empty">Сначала добавьте товары в разделе «Товары»</p>';
+      Ui.openModal("modal-pick-product");
+      return;
+    }
+
+    [...App.products]
+      .sort((a, b) => a.name.localeCompare(b.name, "ru"))
+      .forEach((product) => {
+        const left = this.availableQty(product.id, lineId);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (line && line.productId === product.id ? " active" : "");
+        btn.innerHTML = `<span class="pick-name">${Format.escapeHtml(product.name)}</span><span class="pick-meta">${Format.money(product.salePrice)} · на складе ${left} шт.</span>`;
+        btn.addEventListener("click", () => this.selectProduct(lineId, product.id));
+        box.appendChild(btn);
+      });
+    Ui.openModal("modal-pick-product");
+  },
+
+  selectProduct(lineId, productId) {
+    const line = App.orderLines.find((item) => item.id === lineId);
+    const product = App.products.find((item) => item.id === productId);
+    if (!line || !product) return;
+    line.productId = productId;
+    const max = this.availableQty(productId, lineId);
+    if (!max) {
+      line.qty = 0;
+      Ui.showToast("Этого товара нет на складе");
+    } else {
+      line.qty = Math.min(line.qty || 1, max);
+    }
+    Ui.closeAllModals();
+    this.renderLines();
+  },
+
+  open(order) {
+    const editing = order || null;
+    App.editingOrderId = editing ? editing.id : null;
+    this.originalQty = new Map();
+    if (editing) {
+      (editing.items || []).forEach((item) => {
+        this.originalQty.set(item.productId, (this.originalQty.get(item.productId) || 0) + item.quantity);
+      });
+      App.orderLines = (editing.items || []).map((item) => {
+        const line = this.newLine();
+        line.productId = item.productId;
+        line.qty = item.quantity;
+        return line;
+      });
+      this.inputDiscount.value = editing.discount || "";
+      this.inputDelivery.value = editing.delivery || "";
+      this.inputCommission.value = editing.commission || "";
+    } else {
+      App.orderLines = [this.newLine()];
+      this.inputDiscount.value = "";
+      this.inputDelivery.value = "";
+      this.inputCommission.value = "";
+    }
+    this.title.textContent = editing ? "Редактирование заказа" : "Создание заказа";
+    this.submitBtn.textContent = editing ? "Сохранить заказ" : "Создать заказ";
+    this.renderLines();
+    this.screen.classList.remove("hidden");
+  },
+
+  close() {
+    this.screen.classList.add("hidden");
+    App.editingOrderId = null;
+    this.originalQty = null;
+    Ui.closeAllModals();
+  },
+
+  submit() {
+    const items = this.collectItems();
+    if (!items.length) {
+      Ui.showToast(App.orderLines.some((line) => line.productId) ? "Укажите количество товара" : "Выберите товар");
+      return;
+    }
+
+    for (const item of items) {
+      if (this.baseQty(item.productId) < item.quantity) {
+        Ui.showToast("Недостаточно товара «" + item.name + "»");
+        return;
+      }
+    }
+
+    if (App.editingOrderId && this.originalQty) {
+      this.originalQty.forEach((qty, productId) => {
+        const product = App.products.find((entry) => entry.id === productId);
+        if (product) product.quantity += qty;
+      });
+    }
+
+    items.forEach((item) => {
+      const product = App.products.find((entry) => entry.id === item.productId);
+      product.quantity -= item.quantity;
+    });
+
+    const totals = this.totals(items);
+    let message = "";
+
+    if (App.editingOrderId) {
+      const order = App.orders.find((entry) => entry.id === App.editingOrderId);
+      if (order) {
+        order.items = items;
+        order.discount = totals.discount;
+        order.delivery = totals.delivery;
+        order.commission = totals.commission;
+        order.total = totals.total;
+        message = "Заказ №" + order.number + " обновлен";
+      }
+    } else {
+      const number = App.orders.reduce((max, order) => Math.max(max, order.number || 0), 0) + 1;
+      App.orders.push({
+        id: "ord_" + Date.now(),
+        number,
+        createdAt: Date.now(),
+        items,
+        discount: totals.discount,
+        delivery: totals.delivery,
+        commission: totals.commission,
+        total: totals.total
+      });
+      message = "Заказ №" + number + " создан";
+    }
+
+    Storage.saveOrders();
+    Storage.saveProducts();
+    ProductsList.render();
+    OrderList.render();
+    this.close();
+    Ui.showToast(message);
+  }
+};
+
+</script>
+  <script>
+/* ===== js/orders-list.js ===== */
+/* Список заказов и фильтр по товару. */
+const OrderList = {
+  init() {
+    this.listArea = document.getElementById("orders-list-area");
+    this.totalCount = document.getElementById("orders-total-count");
+    this.filterBox = document.getElementById("filter-options");
+    this.filterLabel = document.getElementById("selected-filter-label");
+
+    document.getElementById("btn-filter-trigger").addEventListener("click", () => {
+      this.renderFilter();
+      Ui.openModal("modal-filter");
+    });
+
+    this.actionsTitle = document.getElementById("order-actions-title");
+    this.activeOrderId = null;
+
+    document.getElementById("btn-order-edit").addEventListener("click", () => {
+      const order = App.orders.find((item) => item.id === this.activeOrderId);
+      Ui.closeAllModals();
+      if (order) OrderForm.open(order);
+    });
+
+    document.getElementById("btn-order-delete").addEventListener("click", () => {
+      Ui.closeAllModals();
+      Ui.openModal("modal-order-confirm");
+    });
+
+    document.getElementById("btn-order-confirm-cancel").addEventListener("click", () => {
+      Ui.closeAllModals();
+    });
+
+    document.getElementById("btn-order-confirm-delete").addEventListener("click", () => {
+      this.deleteOrder(this.activeOrderId);
+    });
+  },
+
+  openActions(orderId) {
+    const order = App.orders.find((item) => item.id === orderId);
+    if (!order) return;
+    this.activeOrderId = orderId;
+    this.actionsTitle.textContent = "Заказ №" + order.number;
+    Ui.openModal("modal-order-actions");
+  },
+
+  deleteOrder(orderId) {
+    const idx = App.orders.findIndex((item) => item.id === orderId);
+    if (idx === -1) return;
+    const order = App.orders[idx];
+    (order.items || []).forEach((item) => {
+      const product = App.products.find((entry) => entry.id === item.productId);
+      if (product) product.quantity += item.quantity;
+    });
+    App.orders.splice(idx, 1);
+    Storage.saveOrders();
+    Storage.saveProducts();
+    ProductsList.render();
+    this.render();
+    this.activeOrderId = null;
+    Ui.closeAllModals();
+    Ui.showToast("Заказ №" + order.number + " удален");
+  },
+
+  render() {
+    const bounds = Period.bounds();
+    const list = App.orders
+      .filter((order) => {
+        if (App.currentOrderProductFilter === "all") return true;
+        return (order.items || []).some((item) => item.productId === App.currentOrderProductFilter);
+      })
+      .filter((order) => !bounds || (order.createdAt >= bounds[0] && order.createdAt <= bounds[1]))
+      .sort((a, b) => b.number - a.number);
+
+    this.totalCount.textContent = String(list.length);
+    if (!list.length) {
+      const filtered = App.orders.length > 0;
+      this.listArea.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <p class="empty-title">${filtered ? "Заказов не найдено" : "Заказов пока нет"}</p>
+          <p class="empty-subtitle">${
+            filtered
+              ? "По выбранному периоду или товару заказов нет"
+              : "Нажмите на кнопку «+» в правом нижнем углу, чтобы добавить первый заказ"
+          }</p>
+        </div>`;
+      return;
+    }
+
+    this.listArea.innerHTML = list.map((order) => {
+      const date = new Date(order.createdAt);
+      const dateText = `${date.getDate()} ${Format.monthNamesGenitive[date.getMonth()]} ${date.getFullYear()}`;
+      return `
+        <article class="order-card" data-order-id="${order.id}">
+          <span class="order-num">${order.number}</span>
+          <span class="order-date">${dateText}</span>
+          <span class="order-sum">${Format.money(order.total)}</span>
+        </article>`;
+    }).join("");
+
+    this.listArea.querySelectorAll(".order-card").forEach((card) => {
+      card.addEventListener("click", () => this.openActions(card.dataset.orderId));
+    });
+  },
+
+  renderFilter() {
+    this.filterBox.innerHTML = "";
+    const addFilter = (id, label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn" + (App.currentOrderProductFilter === id ? " active" : "");
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        App.currentOrderProductFilter = id;
+        this.filterLabel.textContent = label;
+        this.render();
+        Ui.closeAllModals();
+      });
+      this.filterBox.appendChild(btn);
+    };
+
+    addFilter("all", "Все товары");
+    App.products.forEach((product) => addFilter(product.id, product.name));
+  }
+};
+
+</script>
+  <script>
+/* ===== js/period.js ===== */
+/* Период заказов и календарь произвольных дат. */
+const Period = {
+  keys: {
+    "За сегодня": "today",
+    "За неделю": "week",
+    "За месяц": "month",
+    "За 3 месяца": "quarter",
+    "За год": "year",
+    "За все время": "all"
+  },
+
+  init() {
+    this.label = document.getElementById("selected-period-label");
+    this.optionsBox = document.getElementById("period-options");
+    this.calendarBox = document.getElementById("custom-calendar-box");
+    this.monthYear = document.getElementById("cal-month-year");
+    this.daysGrid = document.getElementById("cal-days-grid");
+    this.hint = document.getElementById("cal-hint");
+    this.applyBtn = document.getElementById("cal-apply-btn");
+
+    this.mode = "orders";
+    document.getElementById("btn-period-trigger").addEventListener("click", () => this.openModal("orders"));
+    document.getElementById("btn-report-period-trigger").addEventListener("click", () => this.openModal("report"));
+    document.getElementById("btn-profit-period-trigger").addEventListener("click", () => this.openModal("profit"));
+
+    document.querySelectorAll("#period-options .option-btn[data-period]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#period-options .option-btn").forEach((item) => item.classList.remove("active"));
+        btn.classList.add("active");
+        const label = btn.getAttribute("data-period");
+        const cfg = this.config(this.mode);
+        App[cfg.keyName] = this.keys[label] || "all";
+        cfg.labelEl().textContent = label;
+        cfg.onChange();
+        Ui.closeAllModals();
+      });
+    });
+
+    document.getElementById("btn-open-calendar").addEventListener("click", () => {
+      this.optionsBox.classList.add("hidden");
+      this.calendarBox.classList.remove("hidden");
+      const cfg = this.config(this.mode);
+      this.applyBtn.disabled = !(App[cfg.startName] && App[cfg.endName]);
+      this.renderCalendar();
+    });
+
+    document.getElementById("cal-prev-month").addEventListener("click", () => {
+      App.calMonth -= 1;
+      if (App.calMonth < 0) {
+        App.calMonth = 11;
+        App.calYear -= 1;
+      }
+      this.renderCalendar();
+    });
+
+    document.getElementById("cal-next-month").addEventListener("click", () => {
+      App.calMonth += 1;
+      if (App.calMonth > 11) {
+        App.calMonth = 0;
+        App.calYear += 1;
+      }
+      this.renderCalendar();
+    });
+
+    document.getElementById("cal-cancel-btn").addEventListener("click", () => {
+      this.calendarBox.classList.add("hidden");
+      this.optionsBox.classList.remove("hidden");
+    });
+
+    this.applyBtn.addEventListener("click", () => {
+      const cfg = this.config(this.mode);
+      const start = App[cfg.startName];
+      const end = App[cfg.endName];
+      if (!start || !end) return;
+      document.querySelectorAll("#period-options .option-btn").forEach((item) => item.classList.remove("active"));
+      document.getElementById("btn-open-calendar").classList.add("active");
+      App[cfg.keyName] = "custom";
+      cfg.labelEl().textContent = this.text("custom", start, end);
+      cfg.onChange();
+      Ui.closeAllModals();
+    });
+  },
+
+  config(mode) {
+    if (mode === "report") {
+      return {
+        keyName: "reportPeriodKey",
+        startName: "reportStartDate",
+        endName: "reportEndDate",
+        labelEl: () => document.getElementById("report-period-label"),
+        onChange: () => ReportProducts.render()
+      };
+    }
+    if (mode === "profit") {
+      return {
+        keyName: "profitPeriodKey",
+        startName: "profitStartDate",
+        endName: "profitEndDate",
+        labelEl: () => document.getElementById("profit-period-label"),
+        onChange: () => ReportProfit.render()
+      };
+    }
+    return {
+      keyName: "periodKey",
+      startName: "startDate",
+      endName: "endDate",
+      labelEl: () => this.label,
+      onChange: () => OrderList.render()
+    };
+  },
+
+  text(periodKey, start, end) {
+    if (periodKey === "custom" && start && end) return `С ${Format.ruDate(start)} по ${Format.ruDate(end)}`;
+    const name = Object.keys(this.keys).find((key) => this.keys[key] === periodKey);
+    return name || "За все время";
+  },
+
+  syncLabel(mode) {
+    const cfg = this.config(mode);
+    cfg.labelEl().textContent = this.text(App[cfg.keyName], App[cfg.startName], App[cfg.endName]);
+  },
+
+  openModal(mode) {
+    this.mode = mode;
+    const cfg = this.config(mode);
+    const key = App[cfg.keyName];
+    document.querySelectorAll("#period-options .option-btn").forEach((item) => item.classList.remove("active"));
+    const match = [...document.querySelectorAll("#period-options .option-btn[data-period]")].find(
+      (btn) => this.keys[btn.getAttribute("data-period")] === key
+    );
+    if (match) match.classList.add("active");
+    else if (key === "custom") document.getElementById("btn-open-calendar").classList.add("active");
+    this.optionsBox.classList.remove("hidden");
+    this.calendarBox.classList.add("hidden");
+    Ui.openModal("modal-period");
+  },
+
+  bounds() {
+    return this.computeBounds(App.periodKey, App.startDate, App.endDate);
+  },
+
+  reportBounds() {
+    return this.computeBounds(App.reportPeriodKey, App.reportStartDate, App.reportEndDate);
+  },
+
+  profitBounds() {
+    return this.computeBounds(App.profitPeriodKey, App.profitStartDate, App.profitEndDate);
+  },
+
+  computeBounds(periodKey, startDate, endDate) {
+    if (periodKey === "all") return null;
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+    if (periodKey === "custom") {
+      if (!startDate || !endDate) return null;
+      return [
+        new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()).getTime(),
+        new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 23, 59, 59, 999).getTime()
+      ];
+    }
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (periodKey === "week") from.setDate(from.getDate() - ((from.getDay() + 6) % 7));
+    else if (periodKey === "month") from.setDate(1);
+    else if (periodKey === "quarter") from.setMonth(from.getMonth() - 2, 1);
+    else if (periodKey === "year") from.setMonth(0, 1);
+    return [from.getTime(), end];
+  },
+
+  renderCalendar() {
+    const cfg = this.config(this.mode);
+    const startDate = App[cfg.startName];
+    const endDate = App[cfg.endName];
+    this.monthYear.textContent = `${Format.monthNames[App.calMonth]} ${App.calYear}`;
+    this.daysGrid.innerHTML = "";
+    this.hint.textContent = startDate && endDate
+      ? `С ${Format.ruDate(startDate)} по ${Format.ruDate(endDate)}`
+      : "Нажмите на начальную дату";
+
+    const firstDay = new Date(App.calYear, App.calMonth, 1);
+    let startWeekday = firstDay.getDay() - 1;
+    if (startWeekday < 0) startWeekday = 6;
+    const daysInMonth = new Date(App.calYear, App.calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < startWeekday; i++) {
+      const emptyCell = document.createElement("div");
+      emptyCell.className = "cal-day empty";
+      this.daysGrid.appendChild(emptyCell);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cellDate = new Date(App.calYear, App.calMonth, day);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-day";
+      btn.textContent = day;
+
+      if (Format.sameDay(cellDate, startDate)) btn.classList.add("selected-start");
+      else if (Format.sameDay(cellDate, endDate)) btn.classList.add("selected-end");
+      else if (startDate && endDate && cellDate > startDate && cellDate < endDate) {
+        btn.classList.add("in-range");
+      }
+
+      btn.addEventListener("click", () => {
+        if (!startDate || (startDate && endDate)) {
+          App[cfg.startName] = cellDate;
+          App[cfg.endName] = null;
+          this.hint.textContent = `Начало: ${Format.ruDate(cellDate)}. Выберите конечную дату`;
+          this.applyBtn.disabled = true;
+        } else {
+          if (cellDate < startDate) {
+            App[cfg.endName] = startDate;
+            App[cfg.startName] = cellDate;
+          } else {
+            App[cfg.endName] = cellDate;
+          }
+          const newStart = App[cfg.startName];
+          const newEnd = App[cfg.endName];
+          this.hint.textContent = `С ${Format.ruDate(newStart)} по ${Format.ruDate(newEnd)}`;
+          this.applyBtn.disabled = false;
+        }
+        this.renderCalendar();
+      });
+      this.daysGrid.appendChild(btn);
+    }
+  }
+};
+
+</script>
+  <script>
+/* ===== js/reports.js ===== */
+/* Раздел «Отчеты»: выбор окна «Товары» или «Прибыль». */
+const Reports = {
+  init() {
+    this.label = document.getElementById("selected-report-label");
+
+    document.getElementById("btn-reports-menu-trigger").addEventListener("click", () => {
+      Ui.openModal("modal-reports");
+    });
+
+    document.querySelectorAll(".report-choice-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const chosen = card.getAttribute("data-report");
+        this.label.textContent = chosen;
+        Ui.closeAllModals();
+        if (chosen === "Товары") ReportProducts.open();
+        else if (chosen === "Прибыль") ReportProfit.open();
+      });
+    });
+  }
+};
+
+</script>
+  <script>
+/* ===== js/report-products.js ===== */
+/* Отчет «Товары»: продажи за период, остатки и скрытие закончившихся. */
+const ReportProducts = {
+  init() {
+    this.screen = document.getElementById("screen-report-products");
+    this.soldCount = document.getElementById("report-sold-count");
+    this.soldSum = document.getElementById("report-sold-sum");
+    this.toggle = document.getElementById("toggle-hide-outstock");
+    this.listArea = document.getElementById("report-products-list");
+    this.filterLabel = document.getElementById("report-filter-label");
+    this.filterBox = document.getElementById("report-filter-options");
+
+    document.getElementById("btn-report-products-back").addEventListener("click", () => this.close());
+    document.getElementById("btn-report-filter-trigger").addEventListener("click", () => {
+      this.renderFilter();
+      Ui.openModal("modal-report-filter");
+    });
+    this.toggle.addEventListener("change", () => {
+      App.reportHideOutOfStock = this.toggle.checked;
+      this.render();
+    });
+  },
+
+  open() {
+    this.toggle.checked = App.reportHideOutOfStock;
+    this.syncFilterLabel();
+    Period.syncLabel("report");
+    this.render();
+    this.screen.classList.remove("hidden");
+  },
+
+  selectedProduct() {
+    if (App.reportProductFilter === "all") return null;
+    const product = App.products.find((item) => item.id === App.reportProductFilter);
+    if (!product) {
+      App.reportProductFilter = "all";
+      return null;
+    }
+    return product;
+  },
+
+  syncFilterLabel() {
+    const product = this.selectedProduct();
+    this.filterLabel.textContent = product ? product.name : "Все товары";
+  },
+
+  renderFilter() {
+    this.filterBox.innerHTML = "";
+    const addFilter = (id, label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn" + (App.reportProductFilter === id ? " active" : "");
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        App.reportProductFilter = id;
+        this.filterLabel.textContent = label;
+        this.render();
+        Ui.closeAllModals();
+      });
+      this.filterBox.appendChild(btn);
+    };
+
+    addFilter("all", "Все товары");
+    [...App.products]
+      .sort((a, b) => a.name.localeCompare(b.name, "ru"))
+      .forEach((product) => addFilter(product.id, product.name));
+  },
+
+  close() {
+    this.screen.classList.add("hidden");
+  },
+
+  stats() {
+    const bounds = Period.reportBounds();
+    const filterProduct = this.selectedProduct();
+    const sold = new Map();
+    let pieces = 0;
+    let sum = 0;
+
+    App.orders.forEach((order) => {
+      if (bounds && (order.createdAt < bounds[0] || order.createdAt > bounds[1])) return;
+      (order.items || []).forEach((item) => {
+        if (filterProduct && item.productId !== filterProduct.id) return;
+        sold.set(item.productId, (sold.get(item.productId) || 0) + item.quantity);
+        pieces += item.quantity;
+        sum += item.quantity * item.salePrice;
+      });
+    });
+
+    return { sold, pieces, sum: Format.roundMoney(sum) };
+  },
+
+  render() {
+    const stats = this.stats();
+    this.soldCount.textContent = String(stats.pieces);
+    this.soldSum.textContent = Format.money(stats.sum);
+
+    const filterProduct = this.selectedProduct();
+    let products = filterProduct ? [filterProduct] : [...App.products].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    if (App.reportHideOutOfStock) products = products.filter((product) => product.quantity > 0);
+
+    if (!products.length) {
+      this.listArea.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📊</div>
+          <p class="empty-title">Товаров нет</p>
+          <p class="empty-subtitle">${
+            App.reportHideOutOfStock && App.products.length
+              ? (filterProduct
+                  ? "Товар закончился — выключите скрытие, чтобы увидеть его"
+                  : "Все товары закончились — выключите скрытие, чтобы увидеть их")
+              : "Добавьте товары в разделе «Товары»"
+          }</p>
+        </div>`;
+      return;
+    }
+
+    this.listArea.innerHTML = products.map((product) => {
+      const soldQty = stats.sold.get(product.id) || 0;
+      const stockClass = product.quantity === 0 ? "report-stock out-of-stock" : "report-stock";
+      return `
+        <article class="report-product-card">
+          <div class="report-product-main">
+            <div class="product-card-title">${Format.escapeHtml(product.name)}</div>
+            <div class="report-product-price">${Format.money(product.salePrice)}</div>
+          </div>
+          <div class="report-product-meta">
+            <span class="${stockClass}">Остаток: ${product.quantity} шт.</span>
+            <span class="report-sold">Продано: ${soldQty} шт.</span>
+          </div>
+        </article>`;
+    }).join("");
+  }
+};
+
+</script>
+  <script>
+/* ===== js/extra-expenses.js ===== */
+/* Дополнительные расходы: меню, список, форма и календарь на одну дату. */
+const ExtraExpenses = {
+  init() {
+    this.menuModal = document.getElementById("modal-expense-menu");
+    this.listModal = document.getElementById("modal-expense-list");
+    this.formModal = document.getElementById("modal-expense-form");
+    this.calendarModal = document.getElementById("modal-expense-calendar");
+    this.listBox = document.getElementById("expense-list-options");
+    this.actionsBox = document.getElementById("expense-actions-box");
+    this.actionsInfo = document.getElementById("expense-actions-info");
+    this.listTitle = document.getElementById("expense-list-title");
+    this.formTitle = document.getElementById("expense-form-title");
+    this.dateBtn = document.getElementById("btn-expense-date");
+    this.amountInput = document.getElementById("input-expense-amount");
+    this.productSelect = document.getElementById("select-expense-product");
+    this.daysGrid = document.getElementById("exp-cal-days");
+    this.monthYear = document.getElementById("exp-cal-month-year");
+
+    this.editingId = null;
+    this.selectedDate = null;
+    this.activeExpenseId = null;
+    this.calYear = new Date().getFullYear();
+    this.calMonth = new Date().getMonth();
+
+    document.getElementById("btn-expense-add").addEventListener("click", () => this.openForm(null));
+    document.getElementById("btn-expense-edit-list").addEventListener("click", () => this.openList());
+    document.getElementById("btn-expense-edit").addEventListener("click", () => {
+      const expense = App.extraExpenses.find((item) => item.id === this.activeExpenseId);
+      if (expense) this.openForm(expense);
+    });
+    document.getElementById("btn-expense-delete").addEventListener("click", () => {
+      this.deleteExpense(this.activeExpenseId);
+    });
+    document.getElementById("btn-expense-back-list").addEventListener("click", () => {
+      this.actionsBox.classList.add("hidden");
+      this.listBox.classList.remove("hidden");
+      this.listTitle.textContent = "Доп расходы за период";
+    });
+
+    this.dateBtn.addEventListener("click", () => this.openCalendar());
+    document.getElementById("btn-expense-save").addEventListener("click", () => this.saveForm());
+    document.getElementById("btn-expense-cancel").addEventListener("click", () => Ui.closeAllModals());
+
+    document.getElementById("exp-cal-prev").addEventListener("click", () => {
+      this.calMonth -= 1;
+      if (this.calMonth < 0) {
+        this.calMonth = 11;
+        this.calYear -= 1;
+      }
+      this.renderCalendar();
+    });
+    document.getElementById("exp-cal-next").addEventListener("click", () => {
+      this.calMonth += 1;
+      if (this.calMonth > 11) {
+        this.calMonth = 0;
+        this.calYear += 1;
+      }
+      this.renderCalendar();
+    });
+    document.getElementById("btn-expense-cal-close").addEventListener("click", () => this.closeCalendar());
+
+    Ui.backdrop.addEventListener("click", () => {
+      if (!this.calendarModal.classList.contains("hidden")) this.closeCalendar();
+    });
+  },
+
+  inPeriod() {
+    const bounds = Period.profitBounds();
+    return App.extraExpenses
+      .filter((item) => !bounds || (item.date >= bounds[0] && item.date <= bounds[1]))
+      .sort((a, b) => b.date - a.date);
+  },
+
+  // Без productId — сумма всех расходов периода; с productId — только расходы этого товара
+  sumInPeriod(productId) {
+    const list = productId
+      ? this.inPeriod().filter((item) => item.productId === productId)
+      : this.inPeriod();
+    return Format.roundMoney(list.reduce((sum, item) => sum + item.amount, 0));
+  },
+
+  // Название привязки для списка: товар или «Общий расход»
+  productLabel(productId) {
+    const product = productId ? App.products.find((item) => item.id === productId) : null;
+    return product ? product.name : "Общий расход";
+  },
+
+  // Заполняет выбор товара; пустое значение = общий расход без товара
+  renderProductOptions(selectedId) {
+    const products = [...App.products].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    this.productSelect.innerHTML = '<option value="">Без товара (общий расход)</option>' +
+      products.map((p) => `<option value="${p.id}">${Format.escapeHtml(p.name)}</option>`).join("");
+    const exists = products.some((p) => p.id === selectedId);
+    this.productSelect.value = exists ? selectedId : "";
+  },
+
+  openMenuOrForm() {
+    if (this.inPeriod().length) {
+      Ui.closeAllModals();
+      Ui.openModal("modal-expense-menu");
+    } else {
+      this.openForm(null);
+    }
+  },
+
+  openForm(expense) {
+    this.editingId = expense ? expense.id : null;
+    this.selectedDate = expense ? new Date(expense.date) : null;
+    this.formTitle.textContent = expense ? "Редактировать доп расход" : "Доп расходы";
+    this.dateBtn.textContent = this.selectedDate ? Format.ruDate(this.selectedDate) : "Выберите дату";
+    this.dateBtn.classList.toggle("is-placeholder", !this.selectedDate);
+    this.amountInput.value = expense ? expense.amount : "";
+    // Новый расход закрепляется за товаром, выбранным в фильтре отчета «Прибыль»
+    const filterProduct = ReportProfit.selectedProduct();
+    this.renderProductOptions(expense ? expense.productId : filterProduct ? filterProduct.id : null);
+    Ui.closeAllModals();
+    Ui.openModal("modal-expense-form");
+  },
+
+  saveForm() {
+    if (!this.selectedDate) {
+      Ui.showToast("Выберите дату");
+      return;
+    }
+    const amount = Format.parseMoney(this.amountInput.value);
+    if (!amount) {
+      Ui.showToast("Введите сумму");
+      return;
+    }
+
+    const date = new Date(this.selectedDate.getFullYear(), this.selectedDate.getMonth(), this.selectedDate.getDate()).getTime();
+    const productId = this.productSelect.value || null;
+    if (this.editingId) {
+      const expense = App.extraExpenses.find((item) => item.id === this.editingId);
+      if (expense) {
+        expense.date = date;
+        expense.amount = Format.roundMoney(amount);
+        expense.productId = productId;
+      }
+    } else {
+      App.extraExpenses.push({
+        id: "exp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date,
+        amount: Format.roundMoney(amount),
+        productId
+      });
+    }
+    Storage.saveExpenses();
+    ReportProfit.render();
+    Ui.closeAllModals();
+    Ui.showToast("Доп расход сохранен");
+  },
+
+  openList() {
+    this.actionsBox.classList.add("hidden");
+    this.listBox.classList.remove("hidden");
+    this.listTitle.textContent = "Доп расходы за период";
+    this.renderList();
+    Ui.closeAllModals();
+    Ui.openModal("modal-expense-list");
+  },
+
+  renderList() {
+    const list = this.inPeriod();
+    this.listBox.innerHTML = list.map((expense) => {
+      const dateText = Format.ruDate(new Date(expense.date));
+      return `<button class="option-btn expense-list-btn" type="button" data-expense-id="${expense.id}">
+        <span>${dateText} · ${Format.escapeHtml(this.productLabel(expense.productId))}</span><strong>${Format.money(expense.amount)}</strong>
+      </button>`;
+    }).join("");
+    this.listBox.querySelectorAll(".expense-list-btn").forEach((btn) => {
+      btn.addEventListener("click", () => this.showActions(btn.dataset.expenseId));
+    });
+  },
+
+  showActions(expenseId) {
+    const expense = App.extraExpenses.find((item) => item.id === expenseId);
+    if (!expense) return;
+    this.activeExpenseId = expenseId;
+    this.listTitle.textContent = "Доп расход";
+    this.actionsInfo.textContent = `${Format.ruDate(new Date(expense.date))} — ${Format.money(expense.amount)} (${this.productLabel(expense.productId)})`;
+    this.listBox.classList.add("hidden");
+    this.actionsBox.classList.remove("hidden");
+  },
+
+  deleteExpense(expenseId) {
+    App.extraExpenses = App.extraExpenses.filter((item) => item.id !== expenseId);
+    Storage.saveExpenses();
+    ReportProfit.render();
+    const remaining = this.inPeriod();
+    if (remaining.length) {
+      this.actionsBox.classList.add("hidden");
+      this.listBox.classList.remove("hidden");
+      this.listTitle.textContent = "Доп расходы за период";
+      this.renderList();
+    } else {
+      Ui.closeAllModals();
+    }
+    Ui.showToast("Доп расход удален");
+  },
+
+  openCalendar() {
+    const base = this.selectedDate || new Date();
+    this.calYear = base.getFullYear();
+    this.calMonth = base.getMonth();
+    this.formModal.classList.add("hidden");
+    this.renderCalendar();
+    Ui.openModal("modal-expense-calendar");
+  },
+
+  closeCalendar() {
+    this.calendarModal.classList.add("hidden");
+    Ui.openModal("modal-expense-form");
+  },
+
+  renderCalendar() {
+    this.monthYear.textContent = `${Format.monthNames[this.calMonth]} ${this.calYear}`;
+    this.daysGrid.innerHTML = "";
+
+    const firstDay = new Date(this.calYear, this.calMonth, 1);
+    let startWeekday = firstDay.getDay() - 1;
+    if (startWeekday < 0) startWeekday = 6;
+    const daysInMonth = new Date(this.calYear, this.calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < startWeekday; i++) {
+      const emptyCell = document.createElement("div");
+      emptyCell.className = "cal-day empty";
+      this.daysGrid.appendChild(emptyCell);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cellDate = new Date(this.calYear, this.calMonth, day);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-day" + (Format.sameDay(cellDate, this.selectedDate) ? " selected-start" : "");
+      btn.textContent = day;
+      btn.addEventListener("click", () => {
+        this.selectedDate = cellDate;
+        this.dateBtn.textContent = Format.ruDate(cellDate);
+        this.dateBtn.classList.remove("is-placeholder");
+        this.closeCalendar();
+      });
+      this.daysGrid.appendChild(btn);
+    }
+  }
+};
+
+</script>
+  <script>
+/* ===== js/report-profit.js ===== */
+/* Отчет «Прибыль»: продажи, расходы и чистая прибыль за период. */
+const ReportProfit = {
+  init() {
+    this.screen = document.getElementById("screen-report-profit");
+    this.filterLabel = document.getElementById("profit-filter-label");
+    this.filterBox = document.getElementById("profit-filter-options");
+    this.expensesValue = document.getElementById("profit-expenses-value");
+    this.toggleIgnore = document.getElementById("toggle-ignore-expenses");
+
+    document.getElementById("btn-report-profit-back").addEventListener("click", () => this.close());
+    document.getElementById("btn-profit-filter-trigger").addEventListener("click", () => {
+      this.renderFilter();
+      Ui.openModal("modal-profit-filter");
+    });
+    document.getElementById("btn-profit-expenses").addEventListener("click", () => ExtraExpenses.openMenuOrForm());
+    this.toggleIgnore.addEventListener("change", () => {
+      App.profitIgnoreExpenses = this.toggleIgnore.checked;
+      this.render();
+    });
+  },
+
+  open() {
+    this.toggleIgnore.checked = App.profitIgnoreExpenses;
+    this.syncFilterLabel();
+    Period.syncLabel("profit");
+    this.render();
+    this.screen.classList.remove("hidden");
+  },
+
+  close() {
+    this.screen.classList.add("hidden");
+  },
+
+  selectedProduct() {
+    if (App.profitProductFilter === "all") return null;
+    const product = App.products.find((item) => item.id === App.profitProductFilter);
+    if (!product) {
+      App.profitProductFilter = "all";
+      return null;
+    }
+    return product;
+  },
+
+  syncFilterLabel() {
+    const product = this.selectedProduct();
+    this.filterLabel.textContent = product ? product.name : "Все товары";
+  },
+
+  renderFilter() {
+    this.filterBox.innerHTML = "";
+    const addFilter = (id, label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn" + (App.profitProductFilter === id ? " active" : "");
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        App.profitProductFilter = id;
+        this.filterLabel.textContent = label;
+        this.render();
+        Ui.closeAllModals();
+      });
+      this.filterBox.appendChild(btn);
+    };
+
+    addFilter("all", "Все товары");
+    [...App.products]
+      .sort((a, b) => a.name.localeCompare(b.name, "ru"))
+      .forEach((product) => addFilter(product.id, product.name));
+  },
+
+  totals() {
+    const bounds = Period.profitBounds();
+    const filterProduct = this.selectedProduct();
+    let sales = 0;
+    let purchase = 0;
+    let overhead = 0;
+
+    App.orders.forEach((order) => {
+      if (bounds && (order.createdAt < bounds[0] || order.createdAt > bounds[1])) return;
+      const items = (order.items || []).filter((item) => !filterProduct || item.productId === filterProduct.id);
+      if (!items.length) return;
+      items.forEach((item) => {
+        sales += item.quantity * item.salePrice;
+        purchase += item.quantity * item.purchasePrice;
+      });
+      overhead += (order.discount || 0) + (order.delivery || 0) + (order.commission || 0);
+    });
+
+    // При выбранном товаре учитываются только его доп расходы, иначе — все расходы периода
+    const extra = ExtraExpenses.sumInPeriod(filterProduct ? filterProduct.id : null);
+    const net = sales - purchase - overhead - (App.profitIgnoreExpenses ? 0 : extra);
+    return {
+      sales: Format.roundMoney(sales),
+      purchase: Format.roundMoney(purchase),
+      overhead: Format.roundMoney(overhead),
+      extra,
+      net: Format.roundMoney(net)
+    };
+  },
+
+  render() {
+    const totals = this.totals();
+    document.getElementById("profit-sales").textContent = Format.money(totals.sales);
+    document.getElementById("profit-overhead").textContent = Format.money(totals.overhead);
+    document.getElementById("profit-extra").textContent = Format.money(totals.extra);
+    document.getElementById("profit-purchase").textContent = Format.money(totals.purchase);
+    document.getElementById("profit-net").textContent = Format.money(totals.net);
+    document.getElementById("profit-net").classList.toggle("is-negative", totals.net < 0);
+
+    this.expensesValue.textContent = totals.extra > 0 ? Format.money(totals.extra) : "";
+    this.expensesValue.classList.toggle("hidden", totals.extra <= 0);
+  }
+};
+
+</script>
+  <script>
+/* ===== js/settings.js ===== */
+/* Настройки: экспорт, импорт и сброс данных (резервная копия в JSON). */
+const Settings = {
+  pendingImport: null,
+
+  init() {
+    this.fileInput = document.getElementById("input-settings-import");
+
+    document.getElementById("btn-settings-export").addEventListener("click", () => this.exportData());
+    document.getElementById("btn-settings-import").addEventListener("click", () => this.fileInput.click());
+    this.fileInput.addEventListener("change", () => this.readImportFile());
+    document.getElementById("btn-import-cancel").addEventListener("click", () => this.cancelImport());
+    document.getElementById("btn-import-confirm").addEventListener("click", () => this.applyImport());
+
+    document.getElementById("btn-settings-reset").addEventListener("click", () => Ui.openModal("modal-reset-confirm"));
+    document.getElementById("btn-reset-cancel").addEventListener("click", () => Ui.closeAllModals());
+    document.getElementById("btn-reset-backup").addEventListener("click", () => this.exportData());
+    document.getElementById("btn-reset-confirm").addEventListener("click", () => this.resetData());
+  },
+
+  // Скачивает файл резервной копии со всеми данными
+  exportData() {
+    const backup = {
+      app: "dimart",
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      products: App.products,
+      orders: App.orders,
+      extraExpenses: App.extraExpenses
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `dimart-backup-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    Ui.showToast("Резервная копия сохранена");
+  },
+
+  readImportFile() {
+    const file = this.fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!Array.isArray(data.products) || !Array.isArray(data.orders)) throw new Error("bad format");
+        this.pendingImport = {
+          products: data.products,
+          orders: data.orders,
+          extraExpenses: Array.isArray(data.extraExpenses) ? data.extraExpenses : []
+        };
+        document.getElementById("import-confirm-info").textContent =
+          `Товаров: ${data.products.length}, заказов: ${data.orders.length}, доп расходов: ${this.pendingImport.extraExpenses.length}`;
+        Ui.openModal("modal-import-confirm");
+      } catch (e) {
+        this.cancelImport();
+        Ui.showToast("Не удалось прочитать файл резервной копии");
+      }
+    };
+    reader.readAsText(file);
+  },
+
+  cancelImport() {
+    this.pendingImport = null;
+    this.fileInput.value = "";
+    Ui.closeAllModals();
+  },
+
+  applyImport() {
+    if (!this.pendingImport) return;
+    App.products = this.pendingImport.products;
+    App.orders = this.pendingImport.orders;
+    App.extraExpenses = this.pendingImport.extraExpenses.map((item) => ({
+      ...item,
+      productId: item.productId || null
+    }));
+    this.pendingImport = null;
+    this.fileInput.value = "";
+    this.saveAll();
+    this.refreshAll();
+    Ui.closeAllModals();
+    Ui.showToast("Данные импортированы");
+  },
+
+  resetData() {
+    App.products = [];
+    App.orders = [];
+    App.extraExpenses = [];
+    this.saveAll();
+    this.refreshAll();
+    Ui.closeAllModals();
+    Ui.showToast("Данные удалены");
+  },
+
+  saveAll() {
+    Storage.saveProducts();
+    Storage.saveOrders();
+    Storage.saveExpenses();
+  },
+
+  // Сбрасывает фильтры на «Все товары» и перерисовывает все разделы
+  refreshAll() {
+    App.currentOrderProductFilter = "all";
+    App.reportProductFilter = "all";
+    App.profitProductFilter = "all";
+    document.getElementById("selected-filter-label").textContent = "Все товары";
+    ProductsList.render();
+    OrderList.renderFilter();
+    OrderList.render();
+    ReportProducts.syncFilterLabel();
+    ReportProfit.syncFilterLabel();
+    ReportProducts.render();
+    ReportProfit.render();
+  }
+};
+
+</script>
+  <script>
+/* ===== js/app.js ===== */
+/* Точка входа: загрузка данных и первый экран. */
+document.addEventListener("DOMContentLoaded", () => {
+  App.products = Storage.loadProducts();
+  App.orders = Storage.loadOrders();
+  App.extraExpenses = Storage.loadExpenses();
+
+  Ui.init();
+  ProductsForm.init();
+  ProductsList.init();
+  OrderForm.init();
+  OrderList.init();
+  Period.init();
+  Reports.init();
+  ReportProducts.init();
+  ExtraExpenses.init();
+  ReportProfit.init();
+  Settings.init();
+
+  ProductsList.render();
+  OrderList.renderFilter();
+  OrderList.render();
+});
+
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72a92f4680a439b',t:'MTc5ODczMzYzMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72a92f4680a439b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </html>
